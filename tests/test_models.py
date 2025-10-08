@@ -1,142 +1,123 @@
-"""Tests for the Todo model."""
+"""Tests for the Todo model.
+
+This file contains tests for the Todo class in todo_app/models.py.
+Write tests here to verify your Todo implementation works correctly.
+
+Run tests with: uv run pytest tests/test_models.py -v
+"""
 
 from datetime import datetime
-import pytest
 from todo_app.models import Todo
+import pytest
 
 
 class TestTodoModel:
     """Test cases for the Todo dataclass."""
 
+    # TODO: Implement this test
     def test_create_todo_with_valid_data(self):
-        """Test creating a Todo with valid data."""
-        todo = Todo(
-            id=1,
-            title="Buy groceries",
-            completed=False,
-            created_at=datetime.now()
-        )
-        assert todo.id == 1
-        assert todo.title == "Buy groceries"
-        assert todo.completed is False
-        assert todo.completed_at is None
-        assert isinstance(todo.created_at, datetime)
+        """Test creating a Todo with valid data.
 
+        Hint: Create a Todo with id=1, title="Buy groceries",
+        and verify all fields are set correctly.
+        """
+        pass
+
+    # TODO: Implement this test
     def test_todo_defaults(self):
-        """Test Todo default values."""
-        todo = Todo(id=1, title="Test task")
-        assert todo.completed is False
-        assert todo.completed_at is None
-        assert isinstance(todo.created_at, datetime)
+        """Test Todo default values.
 
+        Hint: Create a Todo with only id and title, verify:
+        - completed defaults to False
+        - completed_at defaults to None
+        - created_at is set automatically
+        """
+        pass
+
+    # TODO: Implement this test
     def test_reject_empty_title(self):
-        """Test that empty title raises ValueError."""
-        with pytest.raises(ValueError, match="Title cannot be empty"):
-            Todo(id=1, title="")
+        """Test that empty title raises ValueError.
 
+        Hint: Use pytest.raises(ValueError) to check that
+        creating a Todo with title="" raises an error.
+        """
+        pass
+
+    # TODO: Implement this test
     def test_reject_whitespace_only_title(self):
-        """Test that whitespace-only title raises ValueError."""
-        with pytest.raises(ValueError, match="Title cannot be empty"):
-            Todo(id=1, title="   ")
+        """Test that whitespace-only title raises ValueError.
 
+        Hint: Try creating a Todo with title="   " (spaces only)
+        """
+        pass
+
+    # TODO: Implement this test
     def test_reject_title_too_long(self):
-        """Test that title over 200 chars raises ValueError."""
-        long_title = "a" * 201
-        with pytest.raises(ValueError, match="Title must be 200 characters or less"):
-            Todo(id=1, title=long_title)
+        """Test that title over 200 chars raises ValueError.
 
+        Hint: Create a string with 201 'a' characters using "a" * 201
+        """
+        pass
+
+    # TODO: Implement this test
     def test_accept_title_exactly_200_chars(self):
-        """Test that exactly 200 char title is accepted."""
-        title_200 = "a" * 200
-        todo = Todo(id=1, title=title_200)
-        assert len(todo.title) == 200
+        """Test that exactly 200 char title is accepted.
 
+        Hint: Create a string with exactly 200 characters
+        """
+        pass
+
+    # TODO: Implement this test
     def test_title_is_stripped(self):
-        """Test that title whitespace is stripped."""
-        todo = Todo(id=1, title="  Test task  ")
-        assert todo.title == "Test task"
+        """Test that title whitespace is stripped.
 
+        Hint: Create a Todo with title="  Test task  "
+        and verify the result is "Test task" (no spaces)
+        """
+        pass
+
+    # TODO: Implement this test
     def test_to_dict_serialization(self):
-        """Test Todo serialization to dictionary."""
-        created = datetime(2025, 10, 6, 10, 30, 0)
-        todo = Todo(
-            id=1,
-            title="Test task",
-            completed=False,
-            created_at=created
-        )
-        result = todo.to_dict()
+        """Test Todo serialization to dictionary.
 
-        assert result["id"] == 1
-        assert result["title"] == "Test task"
-        assert result["completed"] is False
-        assert result["created_at"] == "2025-10-06T10:30:00"
-        assert result["completed_at"] is None
+        Hint: Create a Todo, call todo.to_dict(), and verify:
+        - All fields are present in the dictionary
+        - Datetime objects are converted to ISO format strings
+        - None values remain None
+        """
+        pass
 
+    # TODO: Implement this test
     def test_to_dict_with_completed_at(self):
-        """Test serialization when todo is completed."""
-        created = datetime(2025, 10, 6, 10, 30, 0)
-        completed = datetime(2025, 10, 6, 11, 0, 0)
-        todo = Todo(
-            id=1,
-            title="Test task",
-            completed=True,
-            created_at=created,
-            completed_at=completed
-        )
-        result = todo.to_dict()
+        """Test serialization when todo is completed.
 
-        assert result["completed"] is True
-        assert result["completed_at"] == "2025-10-06T11:00:00"
+        Hint: Create a Todo with completed=True and a completed_at datetime,
+        verify completed_at is serialized to ISO format string.
+        """
+        pass
 
+    # TODO: Implement this test
     def test_from_dict_deserialization(self):
-        """Test Todo deserialization from dictionary."""
-        data = {
-            "id": 1,
-            "title": "Test task",
-            "completed": False,
-            "created_at": "2025-10-06T10:30:00",
-            "completed_at": None
-        }
-        todo = Todo.from_dict(data)
+        """Test Todo deserialization from dictionary.
 
-        assert todo.id == 1
-        assert todo.title == "Test task"
-        assert todo.completed is False
-        assert todo.created_at == datetime(2025, 10, 6, 10, 30, 0)
-        assert todo.completed_at is None
+        Hint: Create a dictionary with todo data (use ISO format strings
+        for datetimes), call Todo.from_dict(data), verify all fields.
+        """
+        pass
 
+    # TODO: Implement this test
     def test_from_dict_with_completed_at(self):
-        """Test deserialization with completed_at timestamp."""
-        data = {
-            "id": 1,
-            "title": "Test task",
-            "completed": True,
-            "created_at": "2025-10-06T10:30:00",
-            "completed_at": "2025-10-06T11:00:00"
-        }
-        todo = Todo.from_dict(data)
+        """Test deserialization with completed_at timestamp.
 
-        assert todo.completed is True
-        assert todo.completed_at == datetime(2025, 10, 6, 11, 0, 0)
+        Hint: Include a completed_at ISO string in your test data
+        """
+        pass
 
+    # TODO: Implement this test
     def test_round_trip_serialization(self):
-        """Test that to_dict and from_dict are inverses."""
-        original = Todo(
-            id=42,
-            title="Round trip test",
-            completed=True,
-            created_at=datetime(2025, 10, 6, 12, 0, 0),
-            completed_at=datetime(2025, 10, 6, 13, 0, 0)
-        )
+        """Test that to_dict and from_dict are inverses.
 
-        # Serialize and deserialize
-        dict_form = original.to_dict()
-        restored = Todo.from_dict(dict_form)
-
-        # Compare all fields
-        assert restored.id == original.id
-        assert restored.title == original.title
-        assert restored.completed == original.completed
-        assert restored.created_at == original.created_at
-        assert restored.completed_at == original.completed_at
+        Hint: Create a Todo, convert to dict with to_dict(),
+        then convert back with from_dict(), verify they match.
+        """
+        pass

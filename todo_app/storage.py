@@ -1,17 +1,18 @@
-"""Storage layer for persisting todos to JSON file."""
+"""Storage layer for persisting todos to JSON file.
+
+This module handles reading and writing todos to a JSON file.
+"""
 
 import json
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import List
 from todo_app.models import Todo
 
 
 class TodoStorage:
     """Handles persistence of todos to JSON file.
 
-    Attributes:
-        data_dir: Directory where todo data is stored
-        data_file: Path to the JSON file containing todos
+    The storage file will be located at ~/.todo-app/todos.json
     """
 
     def __init__(self, data_dir: Path = None):
@@ -26,112 +27,51 @@ class TodoStorage:
         self.data_file = self.data_dir / "todos.json"
 
     def ensure_data_dir(self) -> None:
-        """Create data directory if it doesn't exist."""
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        """Create data directory if it doesn't exist.
+
+        TODO: Use Path.mkdir() with parents=True and exist_ok=True
+        """
+        pass  # Implement directory creation
 
     def load(self) -> List[Todo]:
         """Load todos from JSON file.
 
+        TODO: Implement loading logic:
+        1. Check if data_file exists (return empty list if not)
+        2. Open and read the JSON file
+        3. Parse JSON and convert to Todo objects using Todo.from_dict()
+        4. Handle errors gracefully (JSONDecodeError, KeyError, ValueError)
+        5. Return empty list on any error
+
         Returns:
             List of Todo objects (empty list if file doesn't exist or is invalid)
         """
-        if not self.data_file.exists():
-            return []
-
-        try:
-            data = self._read_json_file()
-            return self._deserialize_todos(data)
-        except (json.JSONDecodeError, KeyError, ValueError):
-            # Handle corrupted or invalid JSON
-            return []
+        pass  # Implement loading logic
 
     def save(self, todos: List[Todo]) -> None:
         """Save todos to JSON file.
 
+        TODO: Implement saving logic:
+        1. Ensure data directory exists
+        2. Convert todos to dictionaries using todo.to_dict()
+        3. Create data structure: {"next_id": <next_id>, "todos": [<todo_dicts>]}
+        4. Write to JSON file with indent=2 for readability
+        5. Set file permissions to 0o600 (owner read/write only)
+
         Args:
             todos: List of Todo objects to save
         """
-        self.ensure_data_dir()
-
-        data = self._serialize_todos(todos)
-        self._write_json_file(data)
-        self._set_file_permissions()
+        pass  # Implement saving logic
 
     def get_next_id(self) -> int:
         """Get the next available todo ID.
 
+        TODO: Implement ID generation:
+        1. Load existing todos
+        2. If no todos exist, return 1
+        3. Otherwise, find the maximum ID and return max_id + 1
+
         Returns:
             Next ID to use for a new todo
         """
-        todos = self.load()
-        if not todos:
-            return 1
-
-        return max(todo.id for todo in todos) + 1
-
-    def _read_json_file(self) -> Dict[str, Any]:
-        """Read and parse JSON file.
-
-        Returns:
-            Parsed JSON data as dictionary
-        """
-        with open(self.data_file, "r") as f:
-            return json.load(f)
-
-    def _write_json_file(self, data: Dict[str, Any]) -> None:
-        """Write data to JSON file with formatting.
-
-        Args:
-            data: Dictionary to serialize to JSON
-        """
-        with open(self.data_file, "w") as f:
-            json.dump(data, f, indent=2)
-
-    def _deserialize_todos(self, data: Dict[str, Any]) -> List[Todo]:
-        """Convert JSON data to Todo objects.
-
-        Args:
-            data: Dictionary containing todos data
-
-        Returns:
-            List of Todo objects
-        """
-        # Validate structure
-        if not isinstance(data, dict) or "todos" not in data:
-            return []
-
-        # Deserialize each todo
-        return [Todo.from_dict(todo_data) for todo_data in data["todos"]]
-
-    def _serialize_todos(self, todos: List[Todo]) -> Dict[str, Any]:
-        """Convert Todo objects to JSON-serializable dictionary.
-
-        Args:
-            todos: List of Todo objects
-
-        Returns:
-            Dictionary ready for JSON serialization
-        """
-        next_id = self._calculate_next_id(todos)
-
-        return {
-            "next_id": next_id,
-            "todos": [todo.to_dict() for todo in todos],
-        }
-
-    def _calculate_next_id(self, todos: List[Todo]) -> int:
-        """Calculate the next available ID based on existing todos.
-
-        Args:
-            todos: List of existing todos
-
-        Returns:
-            Next ID to use
-        """
-        if not todos:
-            return 1
-        return max(todo.id for todo in todos) + 1
-
-    def _set_file_permissions(self) -> None:
-        """Set restrictive permissions on data file (owner read/write only)."""
-        self.data_file.chmod(0o600)
+        pass  # Implement ID generation logic
