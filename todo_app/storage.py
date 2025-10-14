@@ -31,7 +31,7 @@ class TodoStorage:
 
         TODO: Use Path.mkdir() with parents=True and exist_ok=True
         """
-        pass  # Implement directory creation
+        self.data_dir.mkdir(parents=True, exist_ok=True)
 
     def load(self) -> List[Todo]:
         """Load todos from JSON file.
@@ -46,7 +46,25 @@ class TodoStorage:
         Returns:
             List of Todo objects (empty list if file doesn't exist or is invalid)
         """
-        pass  # Implement loading logic
+        # Return empty list if file doesn't exist
+        if not self.data_file.exists():
+            return []
+
+        try:
+            # Read and parse JSON file
+            with open(self.data_file, "r") as f:
+                data = json.load(f)
+
+            # Validate structure
+            if not isinstance(data, dict) or "todos" not in data:
+                return []
+
+            # Convert dictionaries to Todo objects
+            return [Todo.from_dict(todo_data) for todo_data in data["todos"]]
+
+        except (json.JSONDecodeError, KeyError, ValueError):
+            # Handle corrupted or invalid files gracefully
+            return []
 
     def save(self, todos: List[Todo]) -> None:
         """Save todos to JSON file.
@@ -61,7 +79,24 @@ class TodoStorage:
         Args:
             todos: List of Todo objects to save
         """
-        pass  # Implement saving logic
+        # Ensure directory exists
+        self.ensure_data_dir()
+
+        # Calculate next ID
+        next_id = max(todo.id for todo in todos) + 1 if todos else 1
+
+        # Create data structure
+        data = {
+            "next_id": next_id,
+            "todos": [todo.to_dict() for todo in todos],
+        }
+
+        # Write to JSON file
+        with open(self.data_file, "w") as f:
+            json.dump(data, f, indent=2)
+
+        # Set file permissions (owner read/write only)
+        self.data_file.chmod(0o600)
 
     def get_next_id(self) -> int:
         """Get the next available todo ID.
@@ -74,4 +109,7 @@ class TodoStorage:
         Returns:
             Next ID to use for a new todo
         """
-        pass  # Implement ID generation logic
+        todos = self.load()
+        if not todos:
+            return 1
+        return max(todo.id for todo in todos) + 1

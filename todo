@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/root/python-todo/.venv/bin/python
 """Executable entry point for the todo application."""
 
 from todo_app.cli import app

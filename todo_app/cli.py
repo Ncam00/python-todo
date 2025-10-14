@@ -29,7 +29,12 @@ def create(title: str) -> None:
     Args:
         title: Description of the todo task
     """
-    pass  # Implement create command
+    try:
+        todo = commands.create_todo(title)
+        console.print(f"[green]✓[/green] Created todo #{todo.id}: \"{todo.title}\"")
+    except ValueError as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -56,7 +61,42 @@ def list(
         pending: Show only pending todos
         completed: Show only completed todos
     """
-    pass  # Implement list command
+    try:
+        # Determine filter_status based on flags
+        filter_status = None
+        if pending and completed:
+            console.print("[red]Error: Cannot specify both --pending and --completed[/red]")
+            raise typer.Exit(code=1)
+        elif pending:
+            filter_status = "pending"
+        elif completed:
+            filter_status = "completed"
+
+        # Get todos
+        todos = commands.list_todos(filter_status=filter_status)
+        
+        if not todos:
+            console.print("No todos found.")
+            return
+
+        # Create Rich table
+        table = Table()
+        table.add_column("ID", style="cyan", no_wrap=True)
+        table.add_column("Status", no_wrap=True)
+        table.add_column("Created", no_wrap=True)
+        table.add_column("Task")
+
+        # Add rows
+        for todo in todos:
+            status = "[green]✓[/green]" if todo.completed else "[ ]"
+            created = todo.created_at.strftime("%Y-%m-%d %H:%M")
+            table.add_row(str(todo.id), status, created, todo.title)
+
+        console.print(table)
+    
+    except ValueError as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -73,7 +113,13 @@ def complete(todo_ids: List[int]) -> None:
     Args:
         todo_ids: IDs of todos to complete
     """
-    pass  # Implement complete command
+    try:
+        for todo_id in todo_ids:
+            todo = commands.complete_todo(todo_id)
+            console.print(f"[green]✓[/green] Completed todo #{todo.id}: \"{todo.title}\"")
+    except ValueError as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -90,7 +136,14 @@ def delete(todo_ids: List[int]) -> None:
     Args:
         todo_ids: IDs of todos to delete
     """
-    pass  # Implement delete command
+    try:
+        for todo_id in todo_ids:
+            success = commands.delete_todo(todo_id)
+            if success:
+                console.print(f"[green]✓[/green] Deleted todo #{todo_id}")
+    except ValueError as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -111,7 +164,20 @@ def show(todo_id: int) -> None:
     Args:
         todo_id: ID of the todo to show
     """
-    pass  # Implement show command
+    try:
+        todo = commands.show_todo(todo_id)
+        
+        console.print(f"[bold]Todo #{todo.id}[/bold]")
+        console.print(f"Title: {todo.title}")
+        console.print(f"Status: {'Completed' if todo.completed else 'Pending'}")
+        console.print(f"Created: {todo.created_at.strftime('%Y-%m-%d %H:%M:%S')}")
+        
+        if todo.completed and todo.completed_at:
+            console.print(f"Completed: {todo.completed_at.strftime('%Y-%m-%d %H:%M:%S')}")
+    
+    except ValueError as e:
+        console.print(f"[red]Error: {e}[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -123,7 +189,12 @@ def clear() -> None:
     2. If count > 0, print: "[green]✓[/green] Cleared {count} completed todo(s)"
     3. If count == 0, print: "No completed todos to clear"
     """
-    pass  # Implement clear command
+    count = commands.clear_completed()
+    
+    if count > 0:
+        console.print(f"[green]✓[/green] Cleared {count} completed todo(s)")
+    else:
+        console.print("No completed todos to clear")
 
 
 # This allows running the CLI directly with: python -m todo_app.cli

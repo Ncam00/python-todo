@@ -4,7 +4,7 @@ This module defines the Todo class that represents a single todo item.
 You'll need to implement validation and serialization methods.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Optional
 
@@ -20,7 +20,11 @@ class Todo:
     - created_at: datetime - When the todo was created
     - completed_at: Optional[datetime] - When the todo was completed (default: None)
     """
-    pass  # Replace this with your field definitions
+    id: int
+    title: str
+    completed: bool = False
+    created_at: datetime = field(default_factory=datetime.now)
+    completed_at: Optional[datetime] = None
 
     def __post_init__(self):
         """Validate the todo item after initialization.
@@ -30,7 +34,16 @@ class Todo:
         - Title must not exceed 200 characters
         - Raise ValueError with descriptive message if validation fails
         """
-        pass  # Implement your validation logic here
+        # Strip whitespace from title
+        self.title = self.title.strip()
+
+        # Validate title is not empty
+        if not self.title:
+            raise ValueError("Title cannot be empty")
+
+        # Validate title is not too long
+        if len(self.title) > 200:
+            raise ValueError("Title must be 200 characters or less")
 
     def to_dict(self) -> dict:
         """Convert the todo to a dictionary for JSON serialization.
@@ -42,7 +55,13 @@ class Todo:
         Returns:
             dict: Dictionary representation of the todo
         """
-        pass  # Implement serialization logic here
+        return {
+            "id": self.id,
+            "title": self.title,
+            "completed": self.completed,
+            "created_at": self.created_at.isoformat(),
+            "completed_at": self.completed_at.isoformat() if self.completed_at else None,
+        }
 
     @classmethod
     def from_dict(cls, data: dict) -> "Todo":
@@ -58,4 +77,14 @@ class Todo:
         Returns:
             Todo: A new Todo instance
         """
-        pass  # Implement deserialization logic here
+        return cls(
+            id=data["id"],
+            title=data["title"],
+            completed=data["completed"],
+            created_at=datetime.fromisoformat(data["created_at"]),
+            completed_at=(
+                datetime.fromisoformat(data["completed_at"])
+                if data["completed_at"]
+                else None
+            ),
+        )

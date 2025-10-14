@@ -32,7 +32,26 @@ def create_todo(title: str, storage: Optional[TodoStorage] = None) -> Todo:
     Raises:
         ValueError: If title is invalid (raised by Todo validation)
     """
-    pass  # Implement todo creation
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Get next available ID
+    next_id = storage.get_next_id()
+
+    # Create todo (validation happens automatically in __post_init__)
+    todo = Todo(id=next_id, title=title, created_at=datetime.now())
+
+    # Load existing todos
+    todos = storage.load()
+
+    # Add new todo
+    todos.append(todo)
+
+    # Save all todos
+    storage.save(todos)
+
+    return todo
 
 
 def list_todos(
@@ -60,7 +79,25 @@ def list_todos(
     Raises:
         ValueError: If filter_status is invalid
     """
-    pass  # Implement todo listing
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Validate filter_status
+    valid_filters = {None, "pending", "completed"}
+    if filter_status not in valid_filters:
+        raise ValueError(f"Invalid filter_status: {filter_status}. Must be one of: {valid_filters}")
+
+    # Load all todos from storage
+    todos = storage.load()
+
+    # Apply the filter
+    if filter_status == "pending":
+        return [todo for todo in todos if not todo.completed]
+    elif filter_status == "completed":
+        return [todo for todo in todos if todo.completed]
+    else:  # filter_status is None
+        return todos
 
 
 def complete_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> Todo:
@@ -85,7 +122,31 @@ def complete_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> Todo:
     Raises:
         ValueError: If todo with given ID not found
     """
-    pass  # Implement todo completion
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Load all todos from storage
+    todos = storage.load()
+
+    # Find the todo with the matching ID
+    todo_to_complete = None
+    for todo in todos:
+        if todo.id == todo_id:
+            todo_to_complete = todo
+            break
+
+    if todo_to_complete is None:
+        raise ValueError(f"Todo with ID {todo_id} not found")
+
+    # Mark as completed
+    todo_to_complete.completed = True
+    todo_to_complete.completed_at = datetime.now()
+
+    # Save the updated todos back to storage
+    storage.save(todos)
+
+    return todo_to_complete
 
 
 def delete_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> bool:
@@ -109,7 +170,30 @@ def delete_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> bool:
     Raises:
         ValueError: If todo with given ID not found
     """
-    pass  # Implement todo deletion
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Load all todos from storage
+    todos = storage.load()
+
+    # Find the todo with the matching ID
+    todo_to_delete = None
+    for todo in todos:
+        if todo.id == todo_id:
+            todo_to_delete = todo
+            break
+
+    if todo_to_delete is None:
+        raise ValueError(f"Todo with ID {todo_id} not found")
+
+    # Remove the todo from the list
+    todos.remove(todo_to_delete)
+
+    # Save the updated todos back to storage
+    storage.save(todos)
+
+    return True
 
 
 def show_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> Todo:
@@ -131,7 +215,20 @@ def show_todo(todo_id: int, storage: Optional[TodoStorage] = None) -> Todo:
     Raises:
         ValueError: If todo with given ID not found
     """
-    pass  # Implement todo show
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Load all todos from storage
+    todos = storage.load()
+
+    # Find and return the todo with the matching ID
+    for todo in todos:
+        if todo.id == todo_id:
+            return todo
+
+    # Raise ValueError if not found
+    raise ValueError(f"Todo with ID {todo_id} not found")
 
 
 def clear_completed(storage: Optional[TodoStorage] = None) -> int:
@@ -151,4 +248,21 @@ def clear_completed(storage: Optional[TodoStorage] = None) -> int:
     Returns:
         Number of todos that were removed
     """
-    pass  # Implement clear completed
+    # Use provided storage or create default
+    if storage is None:
+        storage = TodoStorage()
+
+    # Load all todos from storage
+    todos = storage.load()
+
+    # Count how many todos are completed
+    completed_count = sum(1 for todo in todos if todo.completed)
+
+    # Filter to keep only pending (non-completed) todos
+    pending_todos = [todo for todo in todos if not todo.completed]
+
+    # Save the filtered list back to storage
+    storage.save(pending_todos)
+
+    # Return the count of removed todos
+    return completed_count
